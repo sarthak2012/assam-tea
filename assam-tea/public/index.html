@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assam Tea — Ancient wisdom, brewed inside.</title>
+<meta name="description" content="A meditation on the slow craft of Assam tea — grown in the mist of Brahmaputra valleys, plucked by hand, honored by time." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<style>
+/* ============================================================
+   ASSAM TEA — design tokens
+   ============================================================ */
+:root {
+  --bg: #030303;
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.4);
+  --text: rgba(255, 255, 255, 0.85);
+  --text-faint: rgba(255, 255, 255, 0.4);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+::selection { background: var(--amber); color: #030303; }
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+.loader {
+  position: fixed; inset: 0;
+  background: #030303;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.8s var(--ease-lux);
+}
+.loader.hidden { opacity: 0; pointer-events: none; }
+.loader.gone { display: none; }
+
+.loader__title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 400;
+  color: var(--amber);
+  letter-spacing: 0.2em;
+}
+.loader__bar {
+  margin-top: 24px;
+  width: 200px;
+  height: 1px;
+  background: rgba(245, 158, 11, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+.loader__bar-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: var(--amber);
+  transition: width 0.25s var(--ease-lux);
+}
+.loader__hint {
+  margin-top: 16px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 64px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  background: transparent;
+}
+.header__logo {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--amber);
+  letter-spacing: 0.3em;
+}
+.header__nav {
+  display: flex;
+  gap: 40px;
+}
+.header__nav a {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.7);
+  transition: color 0.3s var(--ease-lux);
+}
+.header__nav a:hover { color: var(--amber); }
+
+/* ============================================================
+   HERO — 800vh, sticky canvas
+   ============================================================ */
+.hero {
+  position: relative;
+  height: 800vh;
+  width: 100%;
+}
+.hero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: #030303;
+}
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(3,3,3,0.55) 100%),
+    linear-gradient(to bottom, rgba(3,3,3,0.4) 0%, transparent 18%, transparent 82%, rgba(3,3,3,0.5) 100%);
+  z-index: 2;
+}
+
+/* ============================================================
+   TEXT OVERLAYS
+   ============================================================ */
+.overlay {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 400;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.65);
+  will-change: opacity, transform;
+}
+
+.overlay--1 {
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(48px, 9vw, 120px);
+  letter-spacing: 0.3em;
+  color: rgba(245, 158, 11, 0.9);
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.overlay--2 {
+  left: 8%;
+  bottom: 15%;
+  font-size: clamp(24px, 3.4vw, 42px);
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 640px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+.overlay--2 .word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  margin-right: 0.18em;
+  will-change: opacity, transform;
+}
+
+.overlay--3 {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(32px, 4.6vw, 56px);
+  color: rgba(255, 255, 255, 0.92);
+  text-align: center;
+  max-width: 1100px;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  padding: 0 32px;
+}
+
+.overlay--4 {
+  right: 8%;
+  top: 30%;
+  font-size: clamp(22px, 3.1vw, 38px);
+  font-style: italic;
+  color: rgba(245, 158, 11, 0.88);
+  text-align: right;
+  max-width: 520px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.overlay--5 {
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(26px, 3.6vw, 44px);
+  color: #ffffff;
+  text-align: center;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.overlay--5 .line {
+  display: inline-block;
+  margin: 0 0.55em;
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+}
+
+.overlay--6 {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(36px, 5.8vw, 64px);
+  color: var(--amber);
+  text-align: center;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  padding: 0 32px;
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+section { background: var(--bg); }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 160px 48px;
+}
+
+/* ----- Origin ----- */
+.origin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 96px;
+  align-items: start;
+}
+.origin__heading {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(40px, 5.5vw, 72px);
+  color: var(--amber);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.origin__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.origin__body p {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 300;
+}
+
+/* ----- Ritual ----- */
+.ritual { text-align: center; }
+.ritual__title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 56px);
+  color: #ffffff;
+  font-weight: 400;
+  margin-bottom: 18px;
+  letter-spacing: 0.005em;
+}
+.ritual__rule {
+  width: 40px;
+  height: 1px;
+  background: var(--amber);
+  margin: 0 auto 80px;
+}
+.ritual__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  text-align: left;
+}
+.ritual__card {
+  background: #0a0a0a;
+  border: 1px solid rgba(245, 158, 11, 0.1);
+  border-radius: 2px;
+  padding: 48px;
+  transition:
+    transform 0.6s var(--ease-lux),
+    box-shadow 0.6s var(--ease-lux),
+    border-color 0.6s var(--ease-lux);
+}
+.ritual__card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 20px 60px rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.ritual__num {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--amber);
+  letter-spacing: 0.3em;
+  margin-bottom: 32px;
+}
+.ritual__cardtitle {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 18px;
+  letter-spacing: 0.005em;
+}
+.ritual__cardbody {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* ----- Newsletter ----- */
+.newsletter {
+  background-color: #1a0d00;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(3,3,3,0.88) 0%,
+      rgba(3,3,3,0.60) 35%,
+      rgba(3,3,3,0.65) 65%,
+      rgba(3,3,3,0.95) 100%
+    ),
+    radial-gradient(ellipse at center, rgba(245, 158, 11, 0.22) 0%, rgba(70, 30, 0, 0.45) 45%, transparent 75%),
+    url('newsletter-bg.jpg');
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.newsletter__inner {
+  text-align: center;
+  padding: 120px 48px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.newsletter__title {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 52px);
+  color: #ffffff;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+.newsletter__sub {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 64px;
+  font-weight: 400;
+}
+.newsletter__form {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.newsletter__input {
+  width: 320px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 12px 0;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 300;
+  outline: none;
+  transition: border-color 0.4s var(--ease-lux);
+}
+.newsletter__input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+.newsletter__input:focus {
+  border-bottom-color: var(--amber);
+}
+.newsletter__submit {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--amber);
+  letter-spacing: 0.3em;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.4s var(--ease-lux);
+}
+.newsletter__submit:hover {
+  text-decoration-color: var(--amber);
+}
+
+/* ----- Footer ----- */
+.footer {
+  border-top: 1px solid rgba(245, 158, 11, 0.15);
+  padding: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.footer__brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--amber);
+  letter-spacing: 0.2em;
+  font-weight: 500;
+}
+.footer__copy {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.05em;
+  font-weight: 400;
+}
+.footer__links {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.05em;
+  font-weight: 400;
+}
+.footer__links a {
+  margin: 0 6px;
+  transition: color 0.3s var(--ease-lux);
+  text-underline-offset: 3px;
+}
+.footer__links a:hover {
+  color: var(--amber);
+  text-decoration: underline;
+}
+
+/* ----- Responsive ----- */
+@media (max-width: 960px) {
+  .header { padding: 0 24px; }
+  .header__nav { gap: 20px; }
+  .container { padding: 110px 28px; }
+  .origin { grid-template-columns: 1fr; gap: 40px; }
+  .ritual__grid { grid-template-columns: 1fr; gap: 20px; }
+  .ritual__card { padding: 36px; }
+  .ritual__rule { margin-bottom: 50px; }
+  .footer { padding: 32px 24px; flex-direction: column; text-align: center; }
+  .newsletter__inner { padding: 90px 28px; }
+  .newsletter { background-attachment: scroll; }
+  .overlay--2 { left: 6%; right: 6%; bottom: 12%; max-width: 88%; }
+  .overlay--4 { right: 6%; left: 6%; top: 22%; max-width: 88%; }
+  .overlay--5 { white-space: normal; bottom: 16%; }
+  .overlay--5 .line { display: block; margin: 0.15em 0; }
+}
+
+@media (max-width: 600px) {
+  .header__nav a { font-size: 10px; letter-spacing: 0.15em; }
+  .header__nav { gap: 14px; }
+  .overlay--1 { letter-spacing: 0.22em; top: 10%; }
+}
+
+/* Hidden video used solely for frame extraction */
+.frame-source {
+  position: fixed;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  top: -10px; left: -10px;
+  z-index: -1;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     LOADER
+     ============================================================ -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader__title">ASSAM TEA</div>
+  <div class="loader__bar"><div class="loader__bar-fill" id="loaderBar"></div></div>
+  <div class="loader__hint" id="loaderHint">Preparing your ritual…</div>
+</div>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="header">
+  <a href="#" class="header__logo">ASSAM TEA</a>
+  <nav class="header__nav" aria-label="Primary">
+    <a href="#story">Story</a>
+    <a href="#origin">Origin</a>
+    <a href="#ritual">Ritual</a>
+    <a href="#shop">Shop</a>
+  </nav>
+</header>
+
+<!-- ============================================================
+     HERO — 800vh, sticky canvas
+     ============================================================ -->
+<section class="hero" id="story">
+  <div class="hero__sticky">
+    <canvas class="hero__canvas" id="heroCanvas"></canvas>
+    <div class="hero__vignette" aria-hidden="true"></div>
+
+    <div class="overlay overlay--1" id="o1">ASSAM TEA</div>
+
+    <div class="overlay overlay--2" id="o2">
+      <span class="word">Ancient</span><span class="word">wisdom,</span><span class="word">brewed</span><span class="word">inside.</span>
+    </div>
+
+    <div class="overlay overlay--3" id="o3">A single leaf carries a thousand years.</div>
+
+    <div class="overlay overlay--4" id="o4">Grown in the mist of Brahmaputra valleys.</div>
+
+    <div class="overlay overlay--5" id="o5">
+      <span class="line">Hand-plucked.</span><span class="line">Sun-dried.</span><span class="line">Time-honored.</span>
+    </div>
+
+    <div class="overlay overlay--6" id="o6">This is not tea. This is ritual.</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ORIGIN STORY
+     ============================================================ -->
+<section id="origin">
+  <div class="container origin">
+    <h2 class="origin__heading">From the hills<br />of Assam.</h2>
+    <div class="origin__body">
+      <p>Long before clocks measured the day, the Singpho people of upper Assam steeped wild leaves over slow fires beside the Brahmaputra. Their elders called it <em>phalap</em> — a quiet rite of welcome, gratitude, and council. What the wider world later named tea, these hills had already known for centuries.</p>
+      <p>Each spring, when the first monsoon mist softens the canopy of the eastern Himalayas, the second flush awakens — leaves bright with sun, heavy with rain, ready to give. Pluckers move at first light, taking only two leaves and a bud, leaving the rest to the season's patience.</p>
+      <p>Nothing here is hurried. The leaves wither under cloth, oxidize in cool open air, and rest before they roast. The result is amber in the cup, malt on the breath, a quiet that lingers on the tongue. This is the unbroken inheritance of Assam — a craft that asks only that you slow down enough to receive it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     THE RITUAL
+     ============================================================ -->
+<section id="ritual">
+  <div class="container ritual">
+    <h2 class="ritual__title">The Ritual</h2>
+    <div class="ritual__rule" aria-hidden="true"></div>
+    <div class="ritual__grid">
+      <article class="ritual__card">
+        <span class="ritual__num">01</span>
+        <h3 class="ritual__cardtitle">The Water</h3>
+        <p class="ritual__cardbody">Begin with water just shy of boiling — the moment the kettle quiets. Soft water awakens the leaf; hard water hides it. Pour with intention, never haste.</p>
+      </article>
+      <article class="ritual__card">
+        <span class="ritual__num">02</span>
+        <h3 class="ritual__cardtitle">The Leaf</h3>
+        <p class="ritual__cardbody">A measured handful — enough for the steam to rise gold. Let the leaves unfurl in their own time. They have waited longer than you have. They will tell you when they are ready.</p>
+      </article>
+      <article class="ritual__card">
+        <span class="ritual__num">03</span>
+        <h3 class="ritual__cardtitle">The Pour</h3>
+        <p class="ritual__cardbody">Three to four minutes — no timer needed. Listen for stillness. Pour in a thin amber thread, and let the first sip be wordless. The ritual is not in the drinking. It is in the pause before.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     NEWSLETTER
+     ============================================================ -->
+<section class="newsletter" id="shop">
+  <div class="newsletter__inner">
+    <h2 class="newsletter__title">Join the ceremony.</h2>
+    <p class="newsletter__sub">Be the first to know. No noise. Only ritual.</p>
+    <form class="newsletter__form" id="newsletterForm" novalidate>
+      <input class="newsletter__input" type="email" placeholder="your@email" required aria-label="Email address" />
+      <button class="newsletter__submit" type="submit">BEGIN →</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer__brand">ASSAM TEA</div>
+  <div class="footer__copy">© 2026 Assam Tea. Rooted in the hills.</div>
+  <div class="footer__links">
+    <a href="#">Instagram</a>·<a href="#">YouTube</a>·<a href="#">Journal</a>
+  </div>
+</footer>
+
+<!-- Hidden video used solely for frame extraction -->
+<video id="srcVideo" class="frame-source" src="./tea-story-final.mp4" preload="auto" muted playsinline></video>
+
+<script>
+/* ============================================================
+   ASSAM TEA — scroll-driven cinematic experience
+   ============================================================ */
+(function () {
+  'use strict';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const TARGET_FRAMES = 150;
+  const frames = [];
+  let framesReady = false;
+  let currentIndex = -1;
+  let pendingIndex = 0;
+  let rafScheduled = false;
+
+  const loader     = document.getElementById('loader');
+  const loaderBar  = document.getElementById('loaderBar');
+  const loaderHint = document.getElementById('loaderHint');
+  const video      = document.getElementById('srcVideo');
+  const canvas     = document.getElementById('heroCanvas');
+  const ctx        = canvas.getContext('2d', { alpha: false });
+
+  /* ---------- canvas sizing ---------- */
+  function sizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(window.innerWidth  * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.style.width  = window.innerWidth  + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    if (framesReady && currentIndex >= 0) drawFrame(currentIndex);
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  /* ---------- draw with object-fit: cover ---------- */
+  function drawFrame(idx) {
+    const img = frames[idx];
+    if (!img) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const iw = img.naturalWidth  || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+
+    const canvasRatio = cw / ch;
+    const imgRatio    = iw / ih;
+    let sx, sy, sw, sh;
+
+    if (imgRatio > canvasRatio) {
+      sh = ih;
+      sw = ih * canvasRatio;
+      sx = (iw - sw) / 2;
+      sy = 0;
+    } else {
+      sw = iw;
+      sh = iw / canvasRatio;
+      sx = 0;
+      sy = (ih - sh) / 2;
+    }
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+  }
+
+  function scheduleDraw(idx) {
+    pendingIndex = idx;
+    if (rafScheduled) return;
+    rafScheduled = true;
+    requestAnimationFrame(function () {
+      rafScheduled = false;
+      if (pendingIndex !== currentIndex) {
+        currentIndex = pendingIndex;
+        drawFrame(currentIndex);
+      }
+    });
+  }
+
+  /* ---------- pre-extract frames from the source video ---------- */
+  function extractFrames() {
+    return new Promise(function (resolve, reject) {
+      let resolved = false;
+      const onError = function (msg) {
+        if (resolved) return;
+        resolved = true;
+        reject(new Error(msg || 'Video load failed'));
+      };
+
+      video.addEventListener('error', function () { onError('Video element error'); }, { once: true });
+
+      const beginCapture = function () {
+        const duration = video.duration;
+        if (!isFinite(duration) || duration <= 0) {
+          return onError('Invalid video duration');
+        }
+
+        const offscreen = document.createElement('canvas');
+        offscreen.width  = video.videoWidth  || 1280;
+        offscreen.height = video.videoHeight || 720;
+        const octx = offscreen.getContext('2d');
+
+        let i = 0;
+
+        const seekNext = function () {
+          if (i >= TARGET_FRAMES) {
+            video.removeEventListener('seeked', onSeeked);
+            resolved = true;
+            resolve();
+            return;
+          }
+          const t = (i / (TARGET_FRAMES - 1)) * duration;
+          // small epsilon so we don't run past EOF
+          video.currentTime = Math.min(t, Math.max(0, duration - 0.05));
+        };
+
+        const onSeeked = function () {
+          try {
+            octx.drawImage(video, 0, 0, offscreen.width, offscreen.height);
+            offscreen.toBlob(function (blob) {
+              if (!blob) { i++; seekNext(); return; }
+              const url = URL.createObjectURL(blob);
+              const img = new Image();
+              img.onload  = function () {
+                frames[i] = img;
+                i++;
+                if (loaderBar) loaderBar.style.width = ((i / TARGET_FRAMES) * 100) + '%';
+                seekNext();
+              };
+              img.onerror = function () { i++; seekNext(); };
+              img.src = url;
+            }, 'image/jpeg', 0.82);
+          } catch (e) {
+            i++; seekNext();
+          }
+        };
+
+        video.addEventListener('seeked', onSeeked);
+        seekNext();
+      };
+
+      if (video.readyState >= 1 && isFinite(video.duration) && video.duration > 0) {
+        beginCapture();
+      } else {
+        video.addEventListener('loadedmetadata', beginCapture, { once: true });
+      }
+
+      try { video.load(); } catch (_) {}
+
+      // safety timeout — if metadata never arrives, fail gracefully after 12s
+      setTimeout(function () {
+        if (!resolved && (!isFinite(video.duration) || video.duration <= 0)) {
+          onError('Video metadata timeout');
+        }
+      }, 12000);
+    });
+  }
+
+  /* ---------- loader dismiss ---------- */
+  function dismissLoader() {
+    if (!loader) return;
+    loader.classList.add('hidden');
+    setTimeout(function () { loader.classList.add('gone'); }, 850);
+  }
+
+  /* ---------- ScrollTrigger + overlay timeline ---------- */
+  function initScroll() {
+    framesReady = frames.length > 0;
+    if (framesReady) {
+      currentIndex = 0;
+      drawFrame(0);
+    } else {
+      // Frames missing: paint a deep ink so the hero isn't naked.
+      ctx.fillStyle = '#030303';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Sync frame index to scroll progress over the 800vh hero.
+    if (framesReady) {
+      ScrollTrigger.create({
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: function (self) {
+          const idx = Math.floor(self.progress * (frames.length - 1));
+          if (idx !== currentIndex) scheduleDraw(idx);
+        }
+      });
+    }
+
+    // Overlay timeline — total duration normalized to 1 ≈ full scroll progress.
+    gsap.set('.overlay', { autoAlpha: 0 });
+    gsap.set('.overlay--2 .word', { opacity: 0, y: 20 });
+    gsap.set('.overlay--5 .line', { opacity: 0, y: 18 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.6
+      }
+    });
+
+    /* 1 · "ASSAM TEA" — 5% to 15% */
+    tl.fromTo('#o1', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0.05)
+      .to('#o1', { autoAlpha: 0, duration: 0.02 }, 0.13);
+
+    /* 2 · "Ancient wisdom, brewed inside." — 12% to 22%, words stagger */
+    tl.fromTo('#o2', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.015 }, 0.12)
+      .to('.overlay--2 .word',
+          { opacity: 1, y: 0, duration: 0.045, stagger: 0.014 },
+          0.125)
+      .to('#o2', { autoAlpha: 0, duration: 0.02 }, 0.20);
+
+    /* 3 · "A single leaf carries a thousand years." — 25% to 38% */
+    tl.fromTo('#o3', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0.25)
+      .to('#o3', { autoAlpha: 0, duration: 0.02 }, 0.36);
+
+    /* 4 · "Grown in the mist of Brahmaputra valleys." — 42% to 55% */
+    tl.fromTo('#o4', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0.42)
+      .to('#o4', { autoAlpha: 0, duration: 0.02 }, 0.53);
+
+    /* 5 · "Hand-plucked. Sun-dried. Time-honored." — 60% to 75%, lines stagger */
+    tl.fromTo('#o5', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.015 }, 0.60)
+      .to('.overlay--5 .line',
+          { opacity: 1, y: 0, duration: 0.04, stagger: 0.028 },
+          0.605)
+      .to('#o5', { autoAlpha: 0, duration: 0.02 }, 0.73);
+
+    /* 6 · "This is not tea. This is ritual." — 80% to 92%, slow fade */
+    tl.fromTo('#o6', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0.80)
+      .to('#o6', { autoAlpha: 0, duration: 0.03 }, 0.89);
+  }
+
+  /* ---------- newsletter form ---------- */
+  const form = document.getElementById('newsletterForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const btn   = form.querySelector('button');
+      const input = form.querySelector('input');
+      if (input && input.value && input.checkValidity()) {
+        btn.textContent = 'RECEIVED ✓';
+        input.value = '';
+        input.placeholder = 'See you in the steam.';
+      } else {
+        btn.textContent = 'TRY AGAIN →';
+      }
+    });
+  }
+
+  /* ---------- bootstrap ---------- */
+  extractFrames()
+    .then(function () {
+      initScroll();
+      ScrollTrigger.refresh();
+      dismissLoader();
+    })
+    .catch(function (err) {
+      console.warn('[Assam Tea] frame extraction failed:', err && err.message);
+      if (loaderHint) loaderHint.textContent = 'The video could not be loaded — entering still mode.';
+      if (loaderBar)  loaderBar.style.width = '100%';
+      // Still bring up the rest of the experience.
+      setTimeout(function () {
+        initScroll();
+        ScrollTrigger.refresh();
+        dismissLoader();
+      }, 700);
+    });
+
+})();
+</script>
+</body>
+</html>
